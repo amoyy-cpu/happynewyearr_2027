@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Happy New Year 2027 💙</title>
+  <style>
+    /* ============================================================
+       RESET & VARIABEL WARNA (PASTEL BABY BLUE THEME)
+    ============================================================ */
+    :root {
+      --baby-blue: #DCEEFF;
+      --soft-sky: #B8DCFF;
+      --sky-accent: #6CA9E8;
+      --deep-blue: #2F557D;
+      --white: #FFFFFF;
+      --silver: #D5E2EE;
+      --silver-dark: #9FB4C9;
+      --text-main: #334E68;
+      --text-soft: #5B7692;
+      --error-color: #D95F76;
+      --success-color: #3D8B68;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Quicksand', 'Nunito', 'SF Pro Rounded', 'Trebuchet MS', 'Segoe UI Rounded', sans-serif;
+      background: linear-gradient(160deg, #DCEEFF 0%, #EAF4FF 45%, #CBE4FF 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+    }
+
+    /* Layer Canvas Kembang Api (Belakang kartu, depan background) */
+    #fireworksCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+
+    #fireworksCanvas.active {
+      opacity: 1;
+    }
+
+    /* Dekorasi Background Melayang (Hati, Bintang, Salju, Sparkles) */
+    .floating-bg {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .float-item {
+      position: absolute;
+      bottom: -40px;
+      user-select: none;
+      animation: floatUp linear infinite;
+      opacity: 0.7;
+    }
+
+    .snow-item {
+      position: absolute;
+      top: -20px;
+      user-select: none;
+      animation: snowFall linear infinite;
+      opacity: 0.85;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) rotate(0deg) scale(0.8);
+        opacity: 0;
+      }
+      15% { opacity: 0.75; }
+      85% { opacity: 0.75; }
+      100% {
+        transform: translateY(-115vh) rotate(25deg) scale(1.1);
+        opacity: 0;
+      }
+    }
+
+    @keyframes snowFall {
+      0% {
+        transform: translateY(0) translateX(0);
+        opacity: 0;
+      }
+      15% { opacity: 0.9; }
+      50% { transform: translateY(50vh) translateX(20px); }
+      100% {
+        transform: translateY(115vh) translateX(-15px);
+        opacity: 0;
+      }
+    }
+
+    /* Bulan & Ornamen Sudut */
+    .moon-deco {
+      position: fixed;
+      top: 22px;
+      right: 24px;
+      width: 72px;
+      height: 72px;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.9;
+      animation: gentleSwing 5s ease-in-out infinite;
+    }
+
+    @keyframes gentleSwing {
+      0%, 100% { transform: rotate(-6deg) translateY(0); }
+      50% { transform: rotate(6deg) translateY(5px); }
+    }
+
+    /* Kontainer Utama Screen */
+    .app-container {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      max-width: 480px;
+      padding: 18px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Gaya Kartu / Screen */
+    .screen {
+      display: none;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 2.5px solid var(--white);
+      border-radius: 30px;
+      padding: 30px 24px;
+      text-align: center;
+      box-shadow:
+        0 18px 45px rgba(108, 169, 232, 0.22),
+        0 0 0 6px rgba(213, 226, 238, 0.45);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .screen.active {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      animation: zoomFadeIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .screen.exiting {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      animation: zoomFadeOut 0.4s ease forwards;
+    }
+
+    @keyframes zoomFadeIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.88) translateY(18px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    @keyframes zoomFadeOut {
+      0% {
+        opacity: 1;
+        transform: scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: scale(1.06);
+      }
+    }
+
+    /* Badge Tahun Baru */
+    .badge-year {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(135deg, #E8F3FF, #FFFFFF);
+      border: 1.5px solid var(--silver);
+      color: var(--deep-blue);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 10px rgba(108, 169, 232, 0.12);
+    }
+
+    /* Ilustrasi Teddy Bear SVG */
+    .illustration-box {
+      width: 145px;
+      height: 135px;
+      margin: 0 auto 10px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+    }
+
+    .bear-svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 8px 14px rgba(108, 169, 232, 0.25));
+      animation: bearBounce 3.2s ease-in-out infinite;
+    }
+
+    .bear-happy {
+      animation: bearJump 1.2s ease-in-out infinite;
+    }
+
+    @keyframes bearBounce {
+      0%, 100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-7px) rotate(2deg); }
+    }
+
+    @keyframes bearJump {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-10px) scale(1.04); }
+    }
+
+    /* Tipografi */
+    h1 {
+      font-size: 1.55rem;
+      line-height: 1.28;
+      color: var(--deep-blue);
+      margin-bottom: 10px;
+      font-weight: 800;
+    }
+
+    h2 {
+      font-size: 1.35rem;
+      line-height: 1.3;
+      color: var(--deep-blue);
+      margin-bottom: 12px;
+      font-weight: 800;
+    }
+
+    .subtitle {
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--text-soft);
+      margin-bottom: 16px;
+      padding: 0 4px;
+    }
+
+    /* Kotak Clue */
+    .clue-box {
+      background: #F2F8FF;
+      border: 1.5px dashed var(--sky-accent);
+      color: var(--deep-blue);
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: 16px;
+      margin-bottom: 16px;
+      width: 100%;
+    }
+
+    /* Form Password */
+    .password-group {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .password-input {
+      width: 100%;
+      max-width: 260px;
+      padding: 12px 18px;
+      border-radius: 999px;
+      border: 2px solid var(--silver);
+      background: #FFFFFF;
+      color: var(--deep-blue);
+      font-family: inherit;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 5px;
+      text-align: center;
+      outline: none;
+      transition: all 0.25s ease;
+    }
+
+    .password-input::placeholder {
+      letter-spacing: 1px;
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--silver-dark);
+    }
+
+    .password-input:focus {
+      border-color: var(--sky-accent);
+      box-shadow: 0 0 0 4px rgba(108, 169, 232, 0.22);
+    }
+
+    .feedback-msg {
+      min-height: 40px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 6px;
+      line-height: 1.4;
+      color: var(--error-color);
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: all 0.25s ease;
+    }
+
+    .feedback-msg.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .feedback-msg.shake {
+      animation: shake 0.4s ease;
+    }
+
+    .feedback-msg.success {
+      color: var(--success-color);
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-7px); }
+      40%, 80% { transform: translateX(7px); }
+    }
+
+    /* ============================================================
+       MINI-GAME: 3 TOMBOL KADO (SCREEN 3)
+    ============================================================ */
+    .gift-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      width: 100%;
+      margin: 6px 0 10px;
+    }
+
+    .gift-btn {
+      background: linear-gradient(160deg, #FFFFFF 0%, #E7F3FF 100%);
+      border: 2px solid var(--soft-sky);
+      border-radius: 22px;
+      padding: 16px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      color: var(--deep-blue);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 800;
+      box-shadow: 0 8px 18px rgba(108, 169, 232, 0.18);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.3s ease, border-color 0.2s ease;
+    }
+
+    .gift-btn:hover:not(:disabled) {
+      transform: translateY(-4px) scale(1.04);
+      border-color: var(--sky-accent);
+      box-shadow: 0 12px 22px rgba(108, 169, 232, 0.3);
+    }
+
+    .gift-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .gift-icon {
+      font-size: 2rem;
+      line-height: 1;
+      transition: transform 0.3s ease;
+    }
+
+    .gift-btn.wrong {
+      opacity: 0.55;
+      border-color: #E7B7C2;
+      background: #FFF6F8;
+      cursor: not-allowed;
+      animation: shake 0.4s ease;
+    }
+
+    .gift-btn.correct {
+      border-color: #55B387;
+      background: linear-gradient(160deg, #ECFFF5 0%, #D2F5E4 100%);
+      box-shadow: 0 10px 24px rgba(85, 179, 135, 0.35);
+      transform: scale(1.06);
+      cursor: default;
+    }
+
+    .gift-btn.correct .gift-icon {
+      animation: bearJump 0.9s ease-in-out infinite;
+    }
+
+    .gift-btn.dimmed {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .hidden-btn {
+      display: none;
+    }
+
+    /* Area Pesan yang Bisa Diedit (Screen 4 & 5) */
+    .message-card {
+      width: 100%;
+      background: linear-gradient(180deg, #F7FBFF 0%, #FFFFFF 100%);
+      border: 1.5px solid var(--silver);
+      border-radius: 22px;
+      padding: 18px 16px;
+      margin-bottom: 18px;
+      text-align: left;
+      box-shadow: inset 0 2px 8px rgba(108, 169, 232, 0.08);
+    }
+
+    .editable-message {
+      width: 100%;
+      min-height: 145px;
+      max-height: 250px;
+      overflow-y: auto;
+      font-size: 0.98rem;
+      line-height: 1.75;
+      color: var(--text-main);
+      outline: none;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    .edit-hint {
+      display: block;
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--silver-dark);
+      margin-top: 8px;
+      font-style: italic;
+    }
+
+    /* Tombol Utama */
+    .btn-primary {
+      background: linear-gradient(135deg, #7AB8F5 0%, #5B9CE0 100%);
+      color: var(--white);
+      border: 2px solid #FFFFFF;
+      padding: 13px 30px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      box-shadow:
+        0 8px 20px rgba(91, 156, 224, 0.36),
+        inset 0 2px 4px rgba(255, 255, 255, 0.45);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 12px 24px rgba(91, 156, 224, 0.45);
+    }
+
+    .btn-primary:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    /* Indikator Halaman (6 Dots) */
+    .progress-dots {
+      display: flex;
+      gap: 7px;
+      margin-top: 18px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--silver);
+      transition: all 0.3s ease;
+    }
+
+    .dot.active {
+      width: 22px;
+      border-radius: 999px;
+      background: var(--sky-accent);
+    }
+
+    /* Sparkle Kecil di Sudut Kartu */
+    .card-sparkle {
+      position: absolute;
+      font-size: 1.15rem;
+      opacity: 0.75;
+      pointer-events: none;
+      animation: twinkle 2.2s ease-in-out infinite alternate;
+    }
+
+    @keyframes twinkle {
+      from { transform: scale(0.8); opacity: 0.4; }
+      to { transform: scale(1.2); opacity: 1; }
+    }
+
+    /* Responsif Layar Kecil */
+    @media (max-width: 400px) {
+      .screen {
+        padding: 24px 16px;
+        border-radius: 26px;
+      }
+      h1 { font-size: 1.38rem; }
+      h2 { font-size: 1.2rem; }
+      .gift-grid { gap: 8px; }
+      .gift-btn { padding: 14px 6px; font-size: 0.8rem; }
+      .gift-icon { font-size: 1.75rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Canvas Kembang Api (Aktif di Screen 2, 3 menang, & 6) -->
+  <canvas id="fireworksCanvas" width="384" height="391" class=""></canvas>
+
+  <!-- Dekorasi Melayang (Hearts, Stars, Sparkles, Snow) -->
+  <div class="floating-bg" id="floatingBg"><span class="float-item" style="left: 62.2587vw; font-size: 13.9945px; animation-duration: 18.5763s; animation-delay: -8.91754s;">💙</span><span class="float-item" style="left: 11.8138vw; font-size: 18.3065px; animation-duration: 11.2833s; animation-delay: -0.305343s;">🤍</span><span class="float-item" style="left: 71.204vw; font-size: 12.1688px; animation-duration: 10.3562s; animation-delay: -6.11476s;">✨</span><span class="float-item" style="left: 31.0316vw; font-size: 22.1924px; animation-duration: 13.1233s; animation-delay: -7.06578s;">⭐</span><span class="float-item" style="left: 1.071vw; font-size: 15.7098px; animation-duration: 14.3807s; animation-delay: -0.778318s;">⋆</span><span class="float-item" style="left: 79.4052vw; font-size: 22.2755px; animation-duration: 9.19083s; animation-delay: -14.2155s;">♡</span><span class="float-item" style="left: 54.1767vw; font-size: 26.7748px; animation-duration: 13.709s; animation-delay: -4.4592s;">💙</span><span class="float-item" style="left: 55.8093vw; font-size: 25.9539px; animation-duration: 10.376s; animation-delay: -12.8732s;">🤍</span><span class="float-item" style="left: 20.7773vw; font-size: 27.9609px; animation-duration: 13.6346s; animation-delay: -12.5717s;">✨</span><span class="float-item" style="left: 79.5061vw; font-size: 13.9768px; animation-duration: 10.9231s; animation-delay: -10.6323s;">⭐</span><span class="float-item" style="left: 61.3052vw; font-size: 15.2237px; animation-duration: 10.7131s; animation-delay: -11.5071s;">⋆</span><span class="float-item" style="left: 15.5408vw; font-size: 15.566px; animation-duration: 9.73413s; animation-delay: -5.77034s;">♡</span><span class="float-item" style="left: 31.543vw; font-size: 19.6698px; animation-duration: 14.3265s; animation-delay: -1.2803s;">💙</span><span class="float-item" style="left: 48.5899vw; font-size: 23.2983px; animation-duration: 10.2461s; animation-delay: -6.87895s;">🤍</span><span class="float-item" style="left: 57.2051vw; font-size: 14.5614px; animation-duration: 17.0038s; animation-delay: -6.54536s;">✨</span><span class="float-item" style="left: 3.95715vw; font-size: 15.941px; animation-duration: 9.50109s; animation-delay: -5.48276s;">⭐</span><span class="float-item" style="left: 47.3153vw; font-size: 26.0864px; animation-duration: 9.25618s; animation-delay: -0.689235s;">⋆</span><span class="float-item" style="left: 68.9992vw; font-size: 18.4173px; animation-duration: 16.7612s; animation-delay: -4.42009s;">♡</span><span class="float-item" style="left: 21.3068vw; font-size: 12.066px; animation-duration: 12.5971s; animation-delay: -11.1424s;">💙</span><span class="float-item" style="left: 80.8891vw; font-size: 15.7422px; animation-duration: 13.6901s; animation-delay: -5.33275s;">🤍</span><span class="float-item" style="left: 3.02082vw; font-size: 22.829px; animation-duration: 11.407s; animation-delay: -1.47063s;">✨</span><span class="float-item" style="left: 23.5601vw; font-size: 26.8139px; animation-duration: 14.9181s; animation-delay: -11.0813s;">⭐</span><span class="snow-item" style="color: rgb(255, 255, 255); left: 64.7338vw; font-size: 14.2212px; animation-duration: 9.66022s; animation-delay: -9.35062s;">❄</span><span class="snow-item" style="color: rgb(255, 255, 255); left: 76.0115vw; font-size: 16.6495px; animation-duration: 8.62992s; animation-delay: -11.2157s;">•</span><span class="snow-item" style="color: rgb(255, 255, 255); left: 91.0666vw; font-size: 19.3814px; animation-duration: 8.68028s; animation-delay: -4.66721s;">•</span><span class="snow-item" style="color: rgb(255, 255, 255); left: 77.0088vw; font-size: 8.39724px; animation-duration: 12.9867s; animation-delay: -6.45583s;">❄</span><span class="snow-item" style="color: rgb(255, 255, 255); left: 40.1681vw; font-size: 12.5205px; animation-duration: 15.7365s; animation-delay: -11.1023s;">•</span><span class="snow-item" style="color: rgb(255, 255, 255); left: 89.0375vw; font-size: 15.7753px; animation-duration: 10.7987s; animation-delay: -5.50633s;">•</span><span class="snow-item" style="color: rgb(255, 255, 255); left: 32.648vw; font-size: 9.8799px; animation-duration: 14.7526s; animation-delay: -1.41026s;">❄</span><span class="snow-item" style="color: rgb(255, 255, 255); left: 93.8048vw; font-size: 19.0121px; animation-duration: 9.94601s; animation-delay: -2.91989s;">•</span><span class="snow-item" style="color: rgb(255, 255, 255); left: 27.5775vw; font-size: 16.1247px; animation-duration: 9.61092s; animation-delay: -6.8003s;">•</span><span class="snow-item" style="color: rgb(255, 255, 255); left: 33.661vw; font-size: 13.7745px; animation-duration: 10.5866s; animation-delay: -2.09556s;">❄</span><span class="snow-item" style="color: rgb(255, 255, 255); left: 18.6578vw; font-size: 9.27097px; animation-duration: 16.4913s; animation-delay: -11.4196s;">•</span><span class="snow-item" style="color: rgb(255, 255, 255); left: 65.1271vw; font-size: 19.6482px; animation-duration: 16.5262s; animation-delay: -9.35593s;">•</span><span class="snow-item" style="color: rgb(255, 255, 255); left: 58.768vw; font-size: 17.9104px; animation-duration: 8.83317s; animation-delay: -11.1855s;">❄</span><span class="snow-item" style="color: rgb(255, 255, 255); left: 79.6093vw; font-size: 10.0128px; animation-duration: 11.6182s; animation-delay: -6.80697s;">•</span><span class="snow-item" style="color: rgb(255, 255, 255); left: 79.3812vw; font-size: 18.8283px; animation-duration: 10.0387s; animation-delay: -8.33431s;">•</span><span class="snow-item" style="color: rgb(255, 255, 255); left: 26.1346vw; font-size: 8.09032px; animation-duration: 15.377s; animation-delay: -4.04569s;">❄</span><span class="snow-item" style="color: rgb(255, 255, 255); left: 12.0894vw; font-size: 8.16666px; animation-duration: 13.4811s; animation-delay: -0.713805s;">•</span><span class="snow-item" style="color: rgb(255, 255, 255); left: 3.2859vw; font-size: 12.2893px; animation-duration: 11.3561s; animation-delay: -5.11303s;">•</span></div>
+
+  <!-- Ilustrasi Bulan & Bintang Pojok Kanan Atas -->
+  <svg class="moon-deco" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M68 18C52.5 22.5 41 37 41 54C41 71 52.5 85.5 68 90C63.5 91.5 58.8 92 54 92C31.9 92 14 74.1 14 52C14 29.9 31.9 12 54 12C58.8 12 63.5 14 68 18Z" fill="#FFFFFF" stroke="#B8DCFF" stroke-width="3"></path>
+    <path d="M78 26L80.5 32L86.5 34.5L80.5 37L78 43L75.5 37L69.5 34.5L75.5 32L78 26Z" fill="#D5E2EE"></path>
+    <circle cx="88" cy="54" r="3" fill="#FFFFFF"></circle>
+    <circle cx="66" cy="58" r="2.2" fill="#FFFFFF"></circle>
+  </svg>
+
+  <main class="app-container">
+
+    <!-- ==================== SCREEN 1: PASSWORD ==================== -->
+    <section class="screen" id="screen-1">
+      <span class="card-sparkle" style="top:16px; left:18px;">✨</span>
+      <span class="card-sparkle" style="top:20px; right:20px; animation-delay:0.8s;">⭐</span>
+
+      <div class="badge-year">❄️ NEW YEAR SURPRISE 2027 ❄️</div>
+
+      <!-- Ilustrasi Teddy Bear Memegang Hati Biru -->
+      <div class="illustration-box">
+        <svg class="bear-svg" viewBox="0 0 200 180" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="62" cy="48" r="22" fill="#C9A88D" stroke="#A68265" stroke-width="3"></circle>
+          <circle cx="62" cy="48" r="12" fill="#F0DFD0"></circle>
+          <circle cx="138" cy="48" r="22" fill="#C9A88D" stroke="#A68265" stroke-width="3"></circle>
+          <circle cx="138" cy="48" r="12" fill="#F0DFD0"></circle>
+          <ellipse cx="100" cy="138" rx="44" ry="34" fill="#C9A88D" stroke="#A68265" stroke-width="3"></ellipse>
+          <ellipse cx="100" cy="138" rx="28" ry="22" fill="#F0DFD0"></ellipse>
+          <ellipse cx="100" cy="82" rx="48" ry="42" fill="#D4B59B" stroke="#A68265" stroke-width="3"></ellipse>
+          <ellipse cx="100" cy="94" rx="18" ry="13" fill="#F7ECE1"></ellipse>
+          <ellipse cx="100" cy="89" rx="6" ry="4.5" fill="#5A4232"></ellipse>
+          <path d="M100 93.5 C100 97, 94 99, 91 96.5 M100 93.5 C100 97, 106 99, 109 96.5" stroke="#5A4232" stroke-width="2.5" fill="none" stroke-linecap="round"></path>
+          <circle cx="80" cy="78" r="5" fill="#3B2C22"></circle>
+          <circle cx="78.5" cy="76.5" r="1.8" fill="#FFFFFF"></circle>
+          <circle cx="120" cy="78" r="5" fill="#3B2C22"></circle>
+          <circle cx="118.5" cy="76.5" r="1.8" fill="#FFFFFF"></circle>
+          <ellipse cx="68" cy="90" rx="7" ry="4.5" fill="#F2B8C6" opacity="0.7"></ellipse>
+          <ellipse cx="132" cy="90" rx="7" ry="4.5" fill="#F2B8C6" opacity="0.7"></ellipse>
+          <ellipse cx="66" cy="132" rx="13" ry="16" transform="rotate(-25 66 132)" fill="#C9A88D" stroke="#A68265" stroke-width="3"></ellipse>
+          <ellipse cx="134" cy="132" rx="13" ry="16" transform="rotate(25 134 132)" fill="#C9A88D" stroke="#A68265" stroke-width="3"></ellipse>
+          <path d="M100 148 C100 148, 76 133, 76 118 C76 109, 86 104, 94 110 C97 112.5, 100 116, 100 116 C100 116, 103 112.5, 106 110 C114 104, 124 109, 124 118 C124 133, 100 148, 100 148 Z" fill="#89C4FF" stroke="#FFFFFF" stroke-width="2.5"></path>
+          <circle cx="88" cy="116" r="3" fill="#FFFFFF" opacity="0.8"></circle>
+        </svg>
+      </div>
+
+      <h1>HAPPY NEW YEAR, SAYANG!! 💙</h1>
+      <p class="subtitle">
+        Sebelum masuk ke tahun yang baru, ada sesuatu yang spesial buat kamu. Tapi kamu harus melewati satu tantangan kecil dulu hihiii.
+      </p>
+
+      <div class="clue-box">
+        Clue: tanggal spesial, hari lahir dirimu.
+      </div>
+
+      <form class="password-group" id="passwordForm" autocomplete="off">
+        <input type="password" inputmode="numeric" id="passwordInput" class="password-input" placeholder="Masukkan password..." maxlength="6" aria-label="Masukkan password">
+        <div class="feedback-msg" id="errorMsg">Hehehe salah, coba lagi yaa ♡</div>
+        <button type="submit" class="btn-primary">BUKAAA ♡</button>
+      </form>
+
+      <div class="progress-dots">
+        <span class="dot active"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 2: SURPRISE REVEAL ==================== -->
+    <section class="screen" id="screen-2">
+      <span class="card-sparkle" style="top:16px; left:18px;">🎉</span>
+      <span class="card-sparkle" style="top:16px; right:18px; animation-delay:0.5s;">✨</span>
+
+      <div class="badge-year">✨ UNLOCKED ✨</div>
+
+      <!-- Ilustrasi Teddy Bear Topi Pesta -->
+      <div class="illustration-box">
+        <svg class="bear-svg bear-happy" viewBox="0 0 200 190" xmlns="http://www.w3.org/2000/svg">
+          <path d="M30 40 L38 48 M42 30 L42 40 M54 38 L47 45" stroke="#6CA9E8" stroke-width="3" stroke-linecap="round"></path>
+          <path d="M170 40 L162 48 M158 30 L158 40 M146 38 L153 45" stroke="#6CA9E8" stroke-width="3" stroke-linecap="round"></path>
+          <circle cx="62" cy="60" r="21" fill="#C9A88D" stroke="#A68265" stroke-width="3"></circle>
+          <circle cx="62" cy="60" r="11" fill="#F0DFD0"></circle>
+          <circle cx="138" cy="60" r="21" fill="#C9A88D" stroke="#A68265" stroke-width="3"></circle>
+          <circle cx="138" cy="60" r="11" fill="#F0DFD0"></circle>
+          <polygon points="100,10 74,56 126,56" fill="#7AB8F5" stroke="#FFFFFF" stroke-width="2.5"></polygon>
+          <circle cx="100" cy="10" r="7" fill="#FFFFFF" stroke="#B8DCFF" stroke-width="2"></circle>
+          <path d="M84 40 L116 40" stroke="#DCEEFF" stroke-width="4" stroke-linecap="round"></path>
+          <circle cx="100" cy="28" r="3" fill="#FFFFFF"></circle>
+          <ellipse cx="100" cy="148" rx="44" ry="32" fill="#C9A88D" stroke="#A68265" stroke-width="3"></ellipse>
+          <ellipse cx="100" cy="148" rx="28" ry="20" fill="#F0DFD0"></ellipse>
+          <ellipse cx="52" cy="122" rx="12" ry="18" transform="rotate(-45 52 122)" fill="#C9A88D" stroke="#A68265" stroke-width="3"></ellipse>
+          <ellipse cx="148" cy="122" rx="12" ry="18" transform="rotate(45 148 122)" fill="#C9A88D" stroke="#A68265" stroke-width="3"></ellipse>
+          <ellipse cx="100" cy="94" rx="46" ry="40" fill="#D4B59B" stroke="#A68265" stroke-width="3"></ellipse>
+          <ellipse cx="100" cy="105" rx="18" ry="13" fill="#F7ECE1"></ellipse>
+          <ellipse cx="100" cy="100" rx="6" ry="4.5" fill="#5A4232"></ellipse>
+          <path d="M90 107 Q100 116 110 107" stroke="#5A4232" stroke-width="2.6" fill="none" stroke-linecap="round"></path>
+          <path d="M73 91 Q80 83 87 91" stroke="#3B2C22" stroke-width="3.5" fill="none" stroke-linecap="round"></path>
+          <path d="M113 91 Q120 83 127 91" stroke="#3B2C22" stroke-width="3.5" fill="none" stroke-linecap="round"></path>
+          <ellipse cx="68" cy="101" rx="7" ry="4.5" fill="#F2B8C6" opacity="0.75"></ellipse>
+          <ellipse cx="132" cy="101" rx="7" ry="4.5" fill="#F2B8C6" opacity="0.75"></ellipse>
+        </svg>
+      </div>
+
+      <h1>WAAAAA!! BERHASIL DIBUKA!! 🎉</h1>
+      <p class="subtitle">
+        YAYYY! Kamu berhasil menemukan kejutan kecil ini. Selamat datang di tahun yang baru! Semoga banyak hal indah menunggumu di depan. 💙
+      </p>
+
+      <button class="btn-primary" onclick="goToScreen(3)">tap untuk lanjut ♡</button>
+
+      <div class="progress-dots">
+        <span class="dot"></span>
+        <span class="dot active"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 3: MINI-GAME PILIH 1 TOMBOL ==================== -->
+    <section class="screen" id="screen-3">
+      <span class="card-sparkle" style="top:16px; left:18px;">🎁</span>
+      <span class="card-sparkle" style="top:16px; right:18px; animation-delay:0.4s;">🔑</span>
+
+      <div class="badge-year">🎮 MINI-GAME</div>
+      <h2>Mini-Game: Pilih 1 Tombol! 🎁</h2>
+      <p class="subtitle">
+        Salah satu dari 3 tombol ini punya kunci buat lanjut ke pesan rahasia. Coba tebak dan pencet yaa hihiii!
+      </p>
+
+      <div class="gift-grid" id="giftGrid">
+        <button type="button" class="gift-btn correct" data-index="0" onclick="pickGift(0)" disabled="">
+          <span class="gift-icon">🔑</span>
+          <span>Kado 1 💙</span>
+        </button>
+        <button type="button" class="gift-btn dimmed" data-index="1" onclick="pickGift(1)" disabled="">
+          <span class="gift-icon">🎁</span>
+          <span>Kado 2 🤍</span>
+        </button>
+        <button type="button" class="gift-btn dimmed" data-index="2" onclick="pickGift(2)" disabled="">
+          <span class="gift-icon">🎁</span>
+          <span>Kado 3 ✨</span>
+        </button>
+      </div>
+
+      <div class="feedback-msg show success" id="gameFeedback">YEAYYY!! BENERAN JODOH NIH, KETEMU KUNCINYA!! 🎉</div>
+
+      <button class="btn-primary" id="openMessageBtn" onclick="goToScreen(4)">
+        buka pesan rahasia 💌
+      </button>
+
+      <div class="progress-dots">
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot active"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 4: FIRST MESSAGE ==================== -->
+    <section class="screen" id="screen-4">
+      <span class="card-sparkle" style="top:16px; left:18px;">💌</span>
+      <span class="card-sparkle" style="top:16px; right:18px; animation-delay:0.6s;">💙</span>
+
+      <div class="badge-year">CHAPTER 01</div>
+      <h2>A little message for you 💌</h2>
+
+      <div class="message-card">
+        <div class="editable-message" contenteditable="true" id="msg1">Selamat tahun baru, manusia kesayanganku! 🥹❤️🎆✨<div><br></div><div>Tahun baru, cerita baru, dan semoga masih ada banyak halaman yang bisa kita tulis bersama. 🫶🏻💗 Aku nggak tahu apa yang akan terjadi ke depannya, tapi satu hal yang aku harapkan, semoga kita tetap punya alasan untuk saling memilih, saling memahami, dan saling menguatkan. 🤍🌷</div><div><br></div><div>Semoga tahun ini membawa lebih banyak kebahagiaan, tawa, keberuntungan, dan hal-hal baik untuk kita. Terima kasih sudah menjadi bagian dari cerita di tahun kemarin. Semoga di tahun-tahun berikutnya, masih ada banyak cerita indah yang bisa kita bagi. 🥺🦋💐</div><div><br></div><div>Untuk semua hal baik yang akan datang, untuk mimpi-mimpi yang belum tercapai, dan untuk kita. 🥂❤️✨</div></div>
+        <span class="edit-hint">Ketuk teks di atas jika ingin mengedit pesan ini ✎</span>
+      </div>
+
+      <button class="btn-primary" onclick="goToScreen(5)">next surprise 🤍</button>
+
+      <div class="progress-dots">
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot active"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 5: SECOND MESSAGE ==================== -->
+    <section class="screen active" id="screen-5">
+      <span class="card-sparkle" style="top:16px; left:18px;">✨</span>
+      <span class="card-sparkle" style="top:16px; right:18px; animation-delay:0.4s;">🌙</span>
+
+      <div class="badge-year">CHAPTER 02</div>
+      <h2>One more thing... ✨</h2>
+
+      <div class="message-card">
+        <div class="editable-message" contenteditable="true" id="msg2">Terima kasih sudah hadir dan menjadi bagian dari ceritaku. 🥹❤️ Semoga di tahun baru ini kita bisa saling mengenal lebih jauh, lebih memahami, dan tetap saling memilih meski keadaan tak selalu mudah. Semoga banyak hal baik datang untukmu dan untuk kita. Here's to a new year and new memories together! 🎆🥂🫶🏻💗🦋✨</div>
+        <span class="edit-hint">Ketuk teks di atas jika ingin mengedit pesan ini ✎</span>
+      </div>
+
+      <button class="btn-primary" onclick="goToScreen(6)">one last surprise ♡</button>
+
+      <div class="progress-dots">
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot active"></span>
+        <span class="dot"></span>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 6: FINAL PAGE ==================== -->
+    <section class="screen" id="screen-6">
+      <span class="card-sparkle" style="top:16px; left:18px;">🎆</span>
+      <span class="card-sparkle" style="top:16px; right:18px; animation-delay:0.7s;">🌟</span>
+
+      <div class="badge-year">🥂 WELCOME 2027 🥂</div>
+
+      <!-- Ilustrasi Dua Teddy Bear Berdampingan -->
+      <div class="illustration-box" style="width: 190px; height: 135px;">
+        <svg class="bear-svg" viewBox="0 0 240 160" xmlns="http://www.w3.org/2000/svg">
+          <path d="M120 12 L124 22 L134 24 L126 31 L128 41 L120 35 L112 41 L114 31 L106 24 L116 22 Z" fill="#89C4FF"></path>
+          <circle cx="52" cy="52" r="15" fill="#C9A88D" stroke="#A68265" stroke-width="2.5"></circle>
+          <circle cx="102" cy="52" r="15" fill="#C9A88D" stroke="#A68265" stroke-width="2.5"></circle>
+          <ellipse cx="77" cy="122" rx="30" ry="26" fill="#C9A88D" stroke="#A68265" stroke-width="2.5"></ellipse>
+          <ellipse cx="77" cy="78" rx="33" ry="29" fill="#D4B59B" stroke="#A68265" stroke-width="2.5"></ellipse>
+          <ellipse cx="77" cy="87" rx="13" ry="9" fill="#F7ECE1"></ellipse>
+          <circle cx="77" cy="83" r="4" fill="#5A4232"></circle>
+          <circle cx="63" cy="75" r="3.8" fill="#3B2C22"></circle>
+          <circle cx="91" cy="75" r="3.8" fill="#3B2C22"></circle>
+          <ellipse cx="55" cy="84" rx="5" ry="3" fill="#F2B8C6" opacity="0.7"></ellipse>
+          <ellipse cx="99" cy="84" rx="5" ry="3" fill="#F2B8C6" opacity="0.7"></ellipse>
+
+          <circle cx="138" cy="52" r="15" fill="#F0E2D3" stroke="#BFA58E" stroke-width="2.5"></circle>
+          <circle cx="188" cy="52" r="15" fill="#F0E2D3" stroke="#BFA58E" stroke-width="2.5"></circle>
+          <ellipse cx="163" cy="122" rx="30" ry="26" fill="#F0E2D3" stroke="#BFA58E" stroke-width="2.5"></ellipse>
+          <ellipse cx="163" cy="78" rx="33" ry="29" fill="#FAF0E6" stroke="#BFA58E" stroke-width="2.5"></ellipse>
+          <ellipse cx="163" cy="87" rx="13" ry="9" fill="#FFFFFF"></ellipse>
+          <circle cx="163" cy="83" r="4" fill="#5A4232"></circle>
+          <circle cx="149" cy="75" r="3.8" fill="#3B2C22"></circle>
+          <circle cx="177" cy="75" r="3.8" fill="#3B2C22"></circle>
+          <ellipse cx="141" cy="84" rx="5" ry="3" fill="#F2B8C6" opacity="0.7"></ellipse>
+          <ellipse cx="185" cy="84" rx="5" ry="3" fill="#F2B8C6" opacity="0.7"></ellipse>
+
+          <path d="M120 112 C120 112, 104 101, 104 91 C104 85, 111 82, 116 86 C118 88, 120 90, 120 90 C120 90, 122 88, 124 86 C129 82, 136 85, 136 91 C136 101, 120 112, 120 112 Z" fill="#6CA9E8" stroke="#FFFFFF" stroke-width="2"></path>
+        </svg>
+      </div>
+
+      <h1>LET'S MAKE MORE MEMORIES!!</h1>
+      <p class="subtitle">
+        Another year, another chapter, and hopefully many more beautiful memories to create. Semoga tahun ini membawa kebahagiaan, ketenangan, kesehatan, dan banyak hal baik untuk kita. Happy New Year 2027! 💙
+      </p>
+
+      <button class="btn-primary" onclick="replay()">replay ♡</button>
+
+      <div class="progress-dots">
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot active"></span>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /* ============================================================
+       1. NAVIGASI & VALIDASI PASSWORD
+    ============================================================ */
+    const CORRECT_PASSWORD = "171295";
+    let currentScreen = 1;
+
+    const passwordForm = document.getElementById("passwordForm");
+    const passwordInput = document.getElementById("passwordInput");
+    const errorMsg = document.getElementById("errorMsg");
+    const fireworksCanvas = document.getElementById("fireworksCanvas");
+
+    passwordForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      const inputVal = passwordInput.value.trim();
+
+      if (inputVal === CORRECT_PASSWORD) {
+        errorMsg.classList.remove("show", "shake");
+        goToScreen(2);
+      } else {
+        errorMsg.classList.remove("show", "shake");
+        void errorMsg.offsetWidth; // trigger ulang animasi
+        errorMsg.classList.add("show", "shake");
+        passwordInput.value = "";
+        passwordInput.focus();
+      }
+    });
+
+    function goToScreen(targetNum) {
+      if (targetNum === currentScreen) return;
+
+      const currentEl = document.getElementById(`screen-${currentScreen}`);
+      const targetEl = document.getElementById(`screen-${targetNum}`);
+
+      currentEl.classList.remove("active");
+      currentEl.classList.add("exiting");
+
+      setTimeout(() => {
+        currentEl.classList.remove("exiting");
+        targetEl.classList.add("active");
+        currentScreen = targetNum;
+
+        // Reset mini-game setiap kali masuk ke Screen 3
+        if (currentScreen === 3) {
+          initMiniGame();
+        }
+
+        // Kontrol kembang api
+        if (currentScreen === 2 || currentScreen === 6) {
+          fireworksCanvas.classList.add("active");
+          startFireworks();
+          if (currentScreen === 6) {
+            launchBurst();
+            setTimeout(launchBurst, 350);
+          }
+        } else {
+          fireworksCanvas.classList.remove("active");
+          stopFireworks();
+        }
+      }, 360);
+    }
+
+    function replay() {
+      passwordInput.value = "";
+      errorMsg.classList.remove("show", "shake");
+      initMiniGame();
+      goToScreen(1);
+    }
+
+    /* ============================================================
+       2. MINI-GAME: PILIH SALAH SATU TOMBOL (SCREEN 3)
+    ============================================================ */
+    let winningGiftIndex = 0;
+    let gameWon = false;
+
+    const wrongMessages = [
+      "Hehehe zonk! Tapi kamu tetep gemesin kok, coba tombol lain yaa ♡",
+      "Hampir kena! Salah pilih nih, yuk coba lagi! 🙈",
+      "Bukan yang ini sayanggg, tebak satu lagi yaa! 💙"
+    ];
+    let wrongMsgPointer = 0;
+
+    function initMiniGame() {
+      winningGiftIndex = Math.floor(Math.random() * 3);
+      gameWon = false;
+      wrongMsgPointer = 0;
+
+      const buttons = document.querySelectorAll(".gift-btn");
+      buttons.forEach((btn) => {
+        btn.disabled = false;
+        btn.classList.remove("wrong", "correct", "dimmed");
+        const icon = btn.querySelector(".gift-icon");
+        if (icon) icon.textContent = "🎁";
+      });
+
+      const gameFeedback = document.getElementById("gameFeedback");
+      gameFeedback.textContent = "";
+      gameFeedback.classList.remove("show", "shake", "success");
+
+      const openMessageBtn = document.getElementById("openMessageBtn");
+      openMessageBtn.classList.add("hidden-btn");
+    }
+
+    function pickGift(index) {
+      if (gameWon) return;
+
+      const buttons = document.querySelectorAll(".gift-btn");
+      const clickedBtn = buttons[index];
+      const gameFeedback = document.getElementById("gameFeedback");
+
+      if (index === winningGiftIndex) {
+        gameWon = true;
+        clickedBtn.classList.add("correct");
+        clickedBtn.querySelector(".gift-icon").textContent = "🔑";
+
+        buttons.forEach((btn, idx) => {
+          btn.disabled = true;
+          if (idx !== index) {
+            btn.classList.add("dimmed");
+          }
+        });
+
+        gameFeedback.textContent = "YEAYYY!! BENERAN JODOH NIH, KETEMU KUNCINYA!! 🎉";
+        gameFeedback.classList.remove("shake");
+        gameFeedback.classList.add("show", "success");
+
+        document.getElementById("openMessageBtn").classList.remove("hidden-btn");
+
+        // Ledakan kembang api mini sebagai selebrasi
+        fireworksCanvas.classList.add("active");
+        launchBurst();
+        setTimeout(launchBurst, 260);
+        if (!animationFrameId) updateFireworks();
+      } else {
+        clickedBtn.disabled = true;
+        clickedBtn.classList.add("wrong");
+        clickedBtn.querySelector(".gift-icon").textContent = "😝";
+
+        gameFeedback.textContent = wrongMessages[wrongMsgPointer % wrongMessages.length];
+        wrongMsgPointer++;
+
+        gameFeedback.classList.remove("show", "shake", "success");
+        void gameFeedback.offsetWidth; // reset animasi shake
+        gameFeedback.classList.add("show", "shake");
+      }
+    }
+
+    /* ============================================================
+       3. DEKORASI BACKGROUND (HATI, BINTANG, SPARKLES, SALJU)
+    ============================================================ */
+    const floatingBg = document.getElementById("floatingBg");
+    const floatSymbols = ["💙", "🤍", "✨", "⭐", "⋆", "♡"];
+
+    function createFloatingItems() {
+      for (let i = 0; i < 22; i++) {
+        const el = document.createElement("span");
+        el.className = "float-item";
+        el.textContent = floatSymbols[i % floatSymbols.length];
+        el.style.left = Math.random() * 100 + "vw";
+        el.style.fontSize = (12 + Math.random() * 16) + "px";
+        el.style.animationDuration = (9 + Math.random() * 10) + "s";
+        el.style.animationDelay = (-Math.random() * 15) + "s";
+        floatingBg.appendChild(el);
+      }
+
+      for (let i = 0; i < 18; i++) {
+        const snow = document.createElement("span");
+        snow.className = "snow-item";
+        snow.textContent = i % 3 === 0 ? "❄" : "•";
+        snow.style.color = "#FFFFFF";
+        snow.style.left = Math.random() * 100 + "vw";
+        snow.style.fontSize = (8 + Math.random() * 12) + "px";
+        snow.style.animationDuration = (8 + Math.random() * 9) + "s";
+        snow.style.animationDelay = (-Math.random() * 12) + "s";
+        floatingBg.appendChild(snow);
+      }
+    }
+
+    createFloatingItems();
+
+    /* ============================================================
+       4. ANIMASI KEMBANG API (PURE CANVAS - TANPA LIBRARY)
+    ============================================================ */
+    const ctx = fireworksCanvas.getContext("2d");
+    let particles = [];
+    let fireworksTimer = null;
+    let animationFrameId = null;
+    let isFireworksRunning = false;
+
+    const fwColors = ["#6CA9E8", "#FFFFFF", "#B8DCFF", "#FFD7E6", "#A7C7E7", "#DCEEFF"];
+
+    function resizeCanvas() {
+      fireworksCanvas.width = window.innerWidth;
+      fireworksCanvas.height = window.innerHeight;
+    }
+
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function launchBurst() {
+      const x = Math.random() * fireworksCanvas.width * 0.8 + fireworksCanvas.width * 0.1;
+      const y = Math.random() * fireworksCanvas.height * 0.45 + fireworksCanvas.height * 0.1;
+      const color = fwColors[Math.floor(Math.random() * fwColors.length)];
+      const count = 28 + Math.floor(Math.random() * 14);
+
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count;
+        const speed = 1.6 + Math.random() * 3.2;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+          decay: 0.014 + Math.random() * 0.012,
+          radius: 2 + Math.random() * 2.5,
+          color
+        });
+      }
+    }
+
+    function updateFireworks() {
+      ctx.clearRect(0, 0, fireworksCanvas.width, fireworksCanvas.height);
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.035;
+        p.vx *= 0.985;
+        p.alpha -= p.decay;
+
+        if (p.alpha <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+
+        ctx.save();
+        ctx.globalAlpha = p.alpha;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.fill();
+        ctx.restore();
+      }
+
+      if (isFireworksRunning || particles.length > 0) {
+        animationFrameId = requestAnimationFrame(updateFireworks);
+      } else {
+        animationFrameId = null;
+      }
+    }
+
+    function startFireworks() {
+      if (isFireworksRunning) return;
+      isFireworksRunning = true;
+      launchBurst();
+      fireworksTimer = setInterval(() => {
+        if (isFireworksRunning) launchBurst();
+      }, 950);
+      if (!animationFrameId) {
+        updateFireworks();
+      }
+    }
+
+    function stopFireworks() {
+      isFireworksRunning = false;
+      if (fireworksTimer) {
+        clearInterval(fireworksTimer);
+        fireworksTimer = null;
+      }
+    }
+
+    // Inisialisasi awal mini-game
+    initMiniGame();
+  </script>
+
+</body></html>
